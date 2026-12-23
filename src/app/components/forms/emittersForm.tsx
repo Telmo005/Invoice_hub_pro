@@ -900,10 +900,10 @@ const Screen = () => {
       {/* Link de Ajuda */}
       <div className="pt-3 border-t border-gray-200 text-center mt-4">
         <a
-          href="mailto:telmo.sigauquejr@gmail.com"
+          href="mailto:telmo.sigauquejunior@gmail.com"
           className="text-blue-600 hover:text-blue-800 text-sm font-medium"
         >
-          Ajuda? telmo.sigauquejr@gmail.com
+          Ajuda? telmo.sigauquejunior@gmail.com
         </a>
       </div>
     </div>

@@ -20,8 +20,8 @@ export default function Footer() {
               <Link href="/termos-de-uso" className={styles.legalLink}>
                 Termos de Uso
               </Link>
-              <a href="mailto:telmo.sigauquejr@gmail.com" className={styles.legalLink}>
-                telmo.sigauquejr@gmail.com
+              <a href="mailto:telmo.sigauquejunior@gmail.com" className={styles.legalLink}>
+                telmo.sigauquejunior@gmail.com
               </a>
               <ContactWidget />
             </span>

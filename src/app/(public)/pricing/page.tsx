@@ -147,7 +147,7 @@ export default function PricingPage() {
             </ul>
 
             <a
-              href="mailto:telmo.sigauquejr@gmail.com?subject=Licen%C3%A7a%20Anual%20Invoice%20Hub%20Pro%20(USD%2072)"
+              href="mailto:telmo.sigauquejunior@gmail.com?subject=Licen%C3%A7a%20Anual%20Invoice%20Hub%20Pro%20(USD%2072)"
               className="w-full text-center bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 transition-all rounded-lg px-6 py-3 font-semibold text-white shadow-lg"
             >
               Solicitar licença anual

@@ -29,8 +29,8 @@ export default function PoliticaDePrivacidadePage() {
               O Invoice Hub Pro é operado por <strong>Telmo Augusto Sigauque Junior</strong>, pessoa
               individual (freelancer) sediada em Moçambique, responsável pelos dados tratados através
               desta aplicação. Contacto direto:{' '}
-              <a href="mailto:telmo.sigauquejr@gmail.com" className="text-indigo-600 hover:underline">
-                telmo.sigauquejr@gmail.com
+              <a href="mailto:telmo.sigauquejunior@gmail.com" className="text-indigo-600 hover:underline">
+                telmo.sigauquejunior@gmail.com
               </a>
               . Mais detalhes na página <a href="/about" className="text-indigo-600 hover:underline">Sobre</a>.
             </p>
@@ -91,8 +91,8 @@ export default function PoliticaDePrivacidadePage() {
               Podes pedir a eliminação da tua conta e dos dados associados, ou esclarecer
               qualquer dúvida sobre os teus dados, contactando-nos através da página de
               contacto/suporte da aplicação ou diretamente por{' '}
-              <a href="mailto:telmo.sigauquejr@gmail.com" className="text-indigo-600 hover:underline">
-                telmo.sigauquejr@gmail.com
+              <a href="mailto:telmo.sigauquejunior@gmail.com" className="text-indigo-600 hover:underline">
+                telmo.sigauquejunior@gmail.com
               </a>
               .
             </p>

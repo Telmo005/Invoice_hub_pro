@@ -286,7 +286,7 @@ async function main() {
     </div>
     <div style="text-align:center;padding:24px 30px;background:#f8fafc;border-top:1px solid #e5e7eb;color:#6b7280;font-size:13px;">
       <p style="margin:4px 0;"><strong>Invoice Hub Pro</strong> — Telmo Augusto Sigauque Junior</p>
-      <p style="margin:4px 0;">Suporte: telmo.sigauquejr@gmail.com | WhatsApp: +258 84 201 0505</p>
+      <p style="margin:4px 0;">Suporte: telmo.sigauquejunior@gmail.com | WhatsApp: +258 84 201 0505</p>
     </div>
   </div>
 </body>
