@@ -26,19 +26,36 @@ export const PLANS = {
     valor: 250,
     moeda: 'MZN',
     valorZar: toZar(250),
+    duracaoMeses: 1,
     label: 'Assinatura Mensal',
     descricao: 'Acesso ilimitado à geração de faturas, cotações e recibos.'
+  },
+  anual: {
+    valor: 72,
+    moeda: 'USD',
+    valorZar: 0,
+    duracaoMeses: 12,
+    label: 'Licença Anual',
+    descricao: '12 meses de acesso ilimitado com ativação digital pelo e-mail registado.'
   },
   pay_per_documento: {
     valor: 15,
     moeda: 'MZN',
     valorZar: toZar(15),
+    duracaoMeses: 0,
     label: 'Pagar por Documento',
     descricao: 'Sem mensalidade -- paga 15 MT sempre que gerar um documento.'
   }
 } as const;
 
 export type PlanoId = keyof typeof PLANS;
+
+export const UNLIMITED_PLANS = ['mensal', 'anual'] as const;
+export type UnlimitedPlanoId = (typeof UNLIMITED_PLANS)[number];
+
+export function isUnlimitedPlan(plano: string | null | undefined): plano is UnlimitedPlanoId {
+  return plano === 'mensal' || plano === 'anual';
+}
 
 // Dias de tolerância após uma falha de pagamento de assinatura antes de
 // bloquear a criação de novos documentos. Decisão do utilizador

@@ -100,10 +100,10 @@ export class GlobalErrorBoundary extends React.Component<Props, State> {
                             <p className="text-xs text-gray-500">
                                 Se o problema persistir, entre em contato com o suporte:
                                 <a
-                                    href="mailto:digitalhub.midia@gmail.com"
+                                    href="mailto:telmo.sigauquejr@gmail.com"
                                     className="text-blue-600 hover:text-blue-800 ml-1"
                                 >
-                                    digitalhub.midia@gmail.com
+                                    telmo.sigauquejr@gmail.com
                                 </a>
                             </p>
                         </div>

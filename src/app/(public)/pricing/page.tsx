@@ -51,7 +51,7 @@ export default function PricingPage() {
           </p>
         </div>
 
-        <div className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Pay-per-documento */}
           <div className="relative bg-slate-900 border border-slate-800 rounded-2xl p-8 flex flex-col">
             <h2 className="text-xl font-semibold text-white mb-1">{PLANS.pay_per_documento.label}</h2>
@@ -117,10 +117,46 @@ export default function PricingPage() {
               Assinar agora
             </button>
           </div>
+
+          {/* Anual (USD 72) */}
+          <div className="relative bg-gradient-to-b from-blue-500/10 to-slate-900 border border-blue-500/40 rounded-2xl p-8 flex flex-col shadow-xl shadow-blue-900/10">
+            <div className="absolute -top-3 right-6 bg-blue-500 text-white text-xs font-semibold px-3 py-1 rounded-full">
+              12 meses
+            </div>
+            <h2 className="text-xl font-semibold text-white mb-1">{PLANS.anual.label}</h2>
+            <p className="text-slate-400 text-sm mb-6">{PLANS.anual.descricao}</p>
+
+            <div className="mb-6">
+              <span className="text-4xl font-bold text-white">${PLANS.anual.valor}</span>
+              <span className="text-slate-400 text-sm"> {PLANS.anual.moeda} / ano</span>
+            </div>
+
+            <ul className="space-y-3 mb-8 flex-1">
+              <li className="flex items-start gap-2 text-sm text-slate-300">
+                <FiCheck className="text-blue-400 mt-0.5 flex-shrink-0" /> 12 meses de acesso ilimitado (faturas, cotações e recibos)
+              </li>
+              <li className="flex items-start gap-2 text-sm text-slate-300">
+                <FiCheck className="text-blue-400 mt-0.5 flex-shrink-0" /> Entrega digital com chave de licença e ativação por e-mail
+              </li>
+              <li className="flex items-start gap-2 text-sm text-slate-300">
+                <FiCheck className="text-blue-400 mt-0.5 flex-shrink-0" /> Sem produtos físicos ou custos de envio
+              </li>
+              <li className="flex items-start gap-2 text-sm text-slate-300">
+                <FiCheck className="text-blue-400 mt-0.5 flex-shrink-0" /> Suporte direto por e-mail e WhatsApp
+              </li>
+            </ul>
+
+            <a
+              href="mailto:telmo.sigauquejr@gmail.com?subject=Licen%C3%A7a%20Anual%20Invoice%20Hub%20Pro%20(USD%2072)"
+              className="w-full text-center bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 transition-all rounded-lg px-6 py-3 font-semibold text-white shadow-lg"
+            >
+              Solicitar licença anual
+            </a>
+          </div>
         </div>
 
         <p className="text-center text-slate-500 text-sm mt-10">
-          Pagamentos por cartão (Visa/Mastercard) ou PayFast podem demorar até 1-2 dias úteis a confirmar. M-Pesa, e-Mola e mKesh são confirmados na hora.
+          Pagamentos por cartão (Visa/Mastercard) ou PayFast podem demorar até 1-2 dias úteis a confirmar. M-Pesa, e-Mola e mKesh são confirmados na hora. Na Licença Anual (USD {PLANS.anual.valor}), o acesso é ativado no e-mail registado após confirmação do pagamento.
         </p>
       </section>
       <Footer />

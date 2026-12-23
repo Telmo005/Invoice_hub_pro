@@ -1,17 +1,35 @@
 // src/app/hooks/payment/useSubscription.ts
 import { useState, useCallback, useEffect } from 'react';
 
-export type PlanoId = 'mensal' | 'pay_per_documento';
+export type PlanoId = 'mensal' | 'anual' | 'pay_per_documento';
 export type SubscriptionStatus = 'ativa' | 'pendente' | 'vencida' | 'cancelada' | null;
+
+export interface PlanPricing {
+  valor: number;
+  moeda: string;
+  valorZar: number;
+  duracaoMeses: number;
+  label: string;
+  descricao: string;
+}
 
 export interface SubscriptionData {
   plano: PlanoId;
   status: SubscriptionStatus;
+  valor_mensal: number | null;
+  valor_plano: number | null;
+  moeda: string | null;
+  data_inicio: string | null;
   data_proxima_cobranca: string | null;
   bloqueado_em: string | null;
+  license_key: string | null;
+  payment_reference: string | null;
+  payment_gateway: 'paysuite' | 'pocketsflow' | 'manual' | null;
+  activated_at: string | null;
   precos: {
-    mensal: { valor: number; moeda: string; valorZar: number; label: string; descricao: string };
-    pay_per_documento: { valor: number; moeda: string; valorZar: number; label: string; descricao: string };
+    mensal: PlanPricing;
+    anual: PlanPricing;
+    pay_per_documento: PlanPricing;
   };
 }
 

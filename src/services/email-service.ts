@@ -1,6 +1,20 @@
 // src/services/email-service.ts
 import nodemailer from 'nodemailer';
-import { PLANS } from '@/lib/payments/config';
+import { PLANS, type PlanoId } from '@/lib/payments/config';
+
+export interface LicenseActivationEmailData {
+  email: string;
+  customerName?: string;
+  plano: PlanoId;
+  valor: number;
+  moeda: string;
+  licenseKey: string;
+  paymentReference?: string;
+  dataInicio: string;
+  dataExpiracao: string;
+  loginUrl?: string;
+  subscriptionUrl?: string;
+}
 
 export interface EmailDocumentData {
   documentId: string;
@@ -82,9 +96,9 @@ export class EmailService {
       const htmlTemplate = this.createEmailTemplate(documentData, typeDisplay, typeDisplayLower, viewLink);
 
       const mailOptions = {
-        from: `"DigitalHub" <${process.env.GMAIL_USER}>`,
+        from: `"Invoice Hub Pro" <${process.env.GMAIL_USER}>`,
         to: documentData.clientEmail,
-        subject: `${typeDisplay} ${documentData.documentNumber} - DigitalHub`,
+        subject: `${typeDisplay} ${documentData.documentNumber} - Invoice Hub Pro`,
         html: htmlTemplate,
       };
 
@@ -132,7 +146,8 @@ export class EmailService {
             </div>
         </div>
         <div style="text-align:center;padding:24px 30px;background:#f8fafc;border-top:1px solid #e5e7eb;color:#6b7280;font-size:13px;">
-            <p style="margin:4px 0;">Invoice Hub Pro</p>
+            <p style="margin:4px 0;"><strong>Invoice Hub Pro</strong> — Telmo Augusto Sigauque Junior</p>
+            <p style="margin:4px 0;">Suporte: telmo.sigauquejr@gmail.com | WhatsApp: +258 84 201 0505</p>
             <p style="margin:4px 0;">Esta é uma mensagem automática. Por favor, não responda a este email.</p>
         </div>
     </div>
@@ -140,19 +155,68 @@ export class EmailService {
 </html>`;
   }
 
-  async sendSubscriptionReminder(email: string, dueDate: string, renewLink: string): Promise<{ success: boolean; message: string }> {
+  async sendLicenseActivated(data: LicenseActivationEmailData): Promise<{ success: boolean; message: string }> {
+    try {
+      const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || 'https://invoice-hub-pro.vercel.app').replace(/\/$/, '');
+      const loginUrl = data.loginUrl || `${baseUrl}/login`;
+      const subscriptionUrl = data.subscriptionUrl || `${baseUrl}/pages/subscription`;
+      const isAnual = data.plano === 'anual';
+      const planLabel = isAnual ? 'Licença Anual (12 meses)' : 'Assinatura Mensal';
+      const formatDate = (value: string) =>
+        new Date(value).toLocaleDateString('pt-MZ', { day: '2-digit', month: 'long', year: 'numeric' });
+      const customerLabel = data.customerName ? this.escapeHtml(data.customerName) : this.escapeHtml(data.email);
+
+      const message = `
+        Olá <strong>${customerLabel}</strong>,<br><br>
+        A sua <strong>${this.escapeHtml(planLabel)}</strong> no Invoice Hub Pro foi <strong>ativada com sucesso</strong> e já tem acesso completo à criação de faturas, cotações e recibos.<br><br>
+        <table style="width:100%;border-collapse:collapse;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;margin:16px 0;font-size:14px;">
+          <tr><td style="padding:10px 14px;color:#6b7280;border-bottom:1px solid #e5e7eb;">Conta ativada</td><td style="padding:10px 14px;font-weight:600;border-bottom:1px solid #e5e7eb;">${this.escapeHtml(data.email)}</td></tr>
+          <tr><td style="padding:10px 14px;color:#6b7280;border-bottom:1px solid #e5e7eb;">Plano</td><td style="padding:10px 14px;font-weight:600;border-bottom:1px solid #e5e7eb;">${this.escapeHtml(planLabel)}</td></tr>
+          <tr><td style="padding:10px 14px;color:#6b7280;border-bottom:1px solid #e5e7eb;">Valor</td><td style="padding:10px 14px;font-weight:600;border-bottom:1px solid #e5e7eb;">${this.escapeHtml(data.moeda)} ${this.escapeHtml(Number(data.valor).toFixed(2))}</td></tr>
+          <tr><td style="padding:10px 14px;color:#6b7280;border-bottom:1px solid #e5e7eb;">Chave de licença</td><td style="padding:10px 14px;font-family:monospace;font-weight:600;border-bottom:1px solid #e5e7eb;">${this.escapeHtml(data.licenseKey)}</td></tr>
+          ${data.paymentReference ? `<tr><td style="padding:10px 14px;color:#6b7280;border-bottom:1px solid #e5e7eb;">Referência do pagamento</td><td style="padding:10px 14px;font-family:monospace;font-weight:600;border-bottom:1px solid #e5e7eb;">${this.escapeHtml(data.paymentReference)}</td></tr>` : ''}
+          <tr><td style="padding:10px 14px;color:#6b7280;border-bottom:1px solid #e5e7eb;">Data de início</td><td style="padding:10px 14px;font-weight:600;border-bottom:1px solid #e5e7eb;">${this.escapeHtml(formatDate(data.dataInicio))}</td></tr>
+          <tr><td style="padding:10px 14px;color:#6b7280;">Válida até</td><td style="padding:10px 14px;font-weight:600;">${this.escapeHtml(formatDate(data.dataExpiracao))}</td></tr>
+        </table>
+        Inicie sessão com o seu e-mail registado para começar a utilizar a plataforma ou consulte o estado da sua licença em <a href="${subscriptionUrl}" style="color:#2563eb;">${this.escapeHtml(subscriptionUrl)}</a>.
+      `;
+
+      const html = this.createSimpleEmailTemplate(
+        `Sua ${planLabel} está ativa`,
+        message,
+        'Aceder ao Invoice Hub Pro',
+        loginUrl
+      );
+
+      await this.transporter.sendMail({
+        from: `"Invoice Hub Pro" <${process.env.GMAIL_USER}>`,
+        to: data.email,
+        subject: `${planLabel} ativada — Invoice Hub Pro (${data.licenseKey})`,
+        html
+      });
+
+      return { success: true, message: `Email de ativação enviado para ${data.email}` };
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Erro ao enviar email de ativação';
+      console.error('❌ Erro ao enviar email de ativação:', errorMessage);
+      return { success: false, message: errorMessage };
+    }
+  }
+
+  async sendSubscriptionReminder(email: string, dueDate: string, renewLink: string, plano: PlanoId = 'mensal'): Promise<{ success: boolean; message: string }> {
     try {
       const formattedDate = new Date(dueDate).toLocaleDateString('pt-MZ', { day: '2-digit', month: 'long', year: 'numeric' });
+      const label = plano === 'anual' ? 'licença anual' : 'assinatura mensal';
       const html = this.createSimpleEmailTemplate(
-        'A sua assinatura vai renovar em breve',
-        `A sua assinatura mensal da Invoice Hub Pro vence em <strong>${this.escapeHtml(formattedDate)}</strong>. Para continuar a criar documentos sem interrupção, renove agora.`,
-        'Renovar assinatura',
+        `A sua ${label} vai expirar em breve`,
+        `A sua ${label} da Invoice Hub Pro vence em <strong>${this.escapeHtml(formattedDate)}</strong>. Para continuar a criar documentos sem interrupção, renove agora.`,
+        'Renovar plano',
         renewLink
       );
       await this.transporter.sendMail({
         from: `"Invoice Hub Pro" <${process.env.GMAIL_USER}>`,
         to: email,
-        subject: 'A sua assinatura Invoice Hub Pro vence em breve',
+        subject: `A sua ${label} Invoice Hub Pro vence em breve`,
         html
       });
       return { success: true, message: 'Lembrete enviado' };
@@ -163,18 +227,19 @@ export class EmailService {
     }
   }
 
-  async sendSubscriptionBlocked(email: string, renewLink: string): Promise<{ success: boolean; message: string }> {
+  async sendSubscriptionBlocked(email: string, renewLink: string, plano: PlanoId = 'mensal'): Promise<{ success: boolean; message: string }> {
     try {
+      const label = plano === 'anual' ? 'licença anual' : 'assinatura mensal';
       const html = this.createSimpleEmailTemplate(
-        'A sua assinatura expirou',
-        `A sua assinatura mensal da Invoice Hub Pro expirou e a criação direta de novos documentos foi bloqueada. Renove a assinatura para recuperar o acesso, ou continue a usar a app pagando ${PLANS.pay_per_documento.valor} MT por documento.`,
-        'Renovar assinatura',
+        `A sua ${label} expirou`,
+        `A sua ${label} da Invoice Hub Pro expirou e a criação direta de novos documentos foi bloqueada. Renove o plano para recuperar o acesso, ou continue a usar a app pagando ${PLANS.pay_per_documento.valor} MT por documento.`,
+        'Renovar plano',
         renewLink
       );
       await this.transporter.sendMail({
         from: `"Invoice Hub Pro" <${process.env.GMAIL_USER}>`,
         to: email,
-        subject: 'A sua assinatura Invoice Hub Pro expirou',
+        subject: `A sua ${label} Invoice Hub Pro expirou`,
         html
       });
       return { success: true, message: 'Aviso de bloqueio enviado' };
@@ -239,7 +304,7 @@ export class EmailService {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${typeDisplay} ${this.escapeHtml(documentData.documentNumber)} - DigitalHub</title>
+    <title>${typeDisplay} ${this.escapeHtml(documentData.documentNumber)} - Invoice Hub Pro</title>
     <style>
         * {
             margin: 0;
@@ -367,7 +432,7 @@ export class EmailService {
 <body>
     <div class="email-wrapper">
         <div class="header">
-            <div class="logo">DIGITALHUB</div>
+            <div class="logo">INVOICE HUB PRO</div>
             <h1>${typeDisplay} Disponível</h1>
             <p>Sua ${typeDisplayLower} foi processada e está pronta para visualização</p>
         </div>
@@ -394,8 +459,8 @@ export class EmailService {
         </div>
         
         <div class="footer">
-            <p><strong>DigitalHub</strong></p>
-            <p>Email: digitalhub.midia@gmail.com</p>
+            <p><strong>Invoice Hub Pro</strong> — Telmo Augusto Sigauque Junior</p>
+            <p>Email: telmo.sigauquejr@gmail.com</p>
             <p style="margin-top: 16px; font-size: 12px; opacity: 0.8;">
                 Esta é uma mensagem automática. Por favor, não responda a este email.
             </p>

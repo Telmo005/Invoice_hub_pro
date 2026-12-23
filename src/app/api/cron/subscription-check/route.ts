@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { withApiGuard } from '@/lib/api/guard';
 import { logger } from '@/lib/logger';
 import { emailService } from '@/services/email-service';
-import { SUBSCRIPTION_GRACE_PERIOD_DAYS, SUBSCRIPTION_REMINDER_DAYS_BEFORE } from '@/lib/payments/config';
+import { SUBSCRIPTION_GRACE_PERIOD_DAYS, SUBSCRIPTION_REMINDER_DAYS_BEFORE, UNLIMITED_PLANS } from '@/lib/payments/config';
 import { isAuthorizedCronRequest } from '@/lib/cron/authorizeCron';
 
 // Fase 4 bloco 4e: tarefa diária (Vercel Cron, ver vercel.json) que substitui
@@ -26,8 +26,8 @@ async function sendReminders(): Promise<number> {
 
   const { data: dueSoon, error } = await supabaseAdmin
     .from('subscriptions')
-    .select('id, user_id, data_proxima_cobranca')
-    .eq('plano', 'mensal')
+    .select('id, user_id, plano, data_proxima_cobranca')
+    .in('plano', [...UNLIMITED_PLANS])
     .eq('status', 'ativa')
     .is('lembrete_enviado_em', null)
     .gte('data_proxima_cobranca', todayStr())
@@ -45,7 +45,7 @@ async function sendReminders(): Promise<number> {
     if (!email) continue;
 
     const renewLink = `${process.env.NEXT_PUBLIC_APP_URL}/pages/subscription`;
-    const result = await emailService.sendSubscriptionReminder(email, sub.data_proxima_cobranca, renewLink);
+    const result = await emailService.sendSubscriptionReminder(email, sub.data_proxima_cobranca, renewLink, sub.plano);
     if (result.success) {
       await supabaseAdmin
         .from('subscriptions')
@@ -64,8 +64,8 @@ async function blockOverdue(): Promise<number> {
 
   const { data: overdue, error } = await supabaseAdmin
     .from('subscriptions')
-    .select('id, user_id')
-    .eq('plano', 'mensal')
+    .select('id, user_id, plano')
+    .in('plano', [...UNLIMITED_PLANS])
     .eq('status', 'ativa')
     .lte('data_proxima_cobranca', cutoffStr);
 
@@ -86,7 +86,7 @@ async function blockOverdue(): Promise<number> {
     const email = userData?.user?.email;
     if (email) {
       const renewLink = `${process.env.NEXT_PUBLIC_APP_URL}/pages/subscription`;
-      await emailService.sendSubscriptionBlocked(email, renewLink);
+      await emailService.sendSubscriptionBlocked(email, renewLink, sub.plano);
     }
   }
   return blocked;

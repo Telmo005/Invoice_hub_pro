@@ -20,7 +20,7 @@ export default function TermosDeUsoPage() {
     <MainLayout>
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-20 text-gray-700">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Termos de Uso</h1>
-        <p className="text-sm text-gray-400 mb-10">Última atualização: setembro de 2026</p>
+        <p className="text-sm text-gray-400 mb-10">Última atualização: dezembro de 2026</p>
 
         <div className="space-y-8 text-sm leading-relaxed">
           <div>
@@ -36,8 +36,10 @@ export default function TermosDeUsoPage() {
             <h2 className="text-lg font-semibold text-gray-900 mb-2">2. O serviço</h2>
             <p>
               A Invoice Hub Pro é uma aplicação para criar e gerir faturas, cotações e
-              recibos. Está disponível em dois modelos: pagamento por documento ({PLANS.pay_per_documento.valor} MT por
-              documento) ou subscrição mensal ({PLANS.mensal.valor} MT/mês, documentos ilimitados). Os preços
+              recibos. Está disponível em três modelos: pagamento por documento ({PLANS.pay_per_documento.valor} MT por
+              documento), subscrição mensal ({PLANS.mensal.valor} MT/mês, documentos ilimitados) ou
+              licença anual ({PLANS.anual.moeda} {PLANS.anual.valor}/ano, 12 meses de acesso ilimitado
+              entregue digitalmente através da ativação da conta associada ao e-mail registado). Os preços
               atuais estão sempre visíveis na página de Preços.
             </p>
           </div>
@@ -64,11 +66,13 @@ export default function TermosDeUsoPage() {
           <div>
             <h2 className="text-lg font-semibold text-gray-900 mb-2">5. Pagamentos e subscrição</h2>
             <p>
-              Os pagamentos são processados pela PaySuite (M-Pesa, e-Mola ou cartão). Na
-              subscrição mensal, a renovação não é automática -- enviamos um lembrete antes da
-              data de cobrança e a criação direta de documentos fica bloqueada se o pagamento
-              não for renovado. Podes cancelar a subscrição a qualquer momento, deixando
-              simplesmente de a renovar.
+              Os pagamentos em MZN podem ser processados via PaySuite/Debito Pay (M-Pesa, e-Mola,
+              mKesh, Visa/Mastercard ou PayFast). A licença anual em {PLANS.anual.moeda} ({PLANS.anual.moeda} {PLANS.anual.valor}/ano)
+              é entregue digitalmente: após a confirmação do pagamento, a conta associada ao e-mail
+              registado é ativada por 12 meses e o cliente recebe confirmação por e-mail com os dados
+              da licença. Não há produtos físicos nem envio postal. Tanto na subscrição mensal como na
+              licença anual, a renovação não é automática -- enviamos um lembrete antes da data de
+              expiração e a criação direta de documentos fica bloqueada se o plano não for renovado.
             </p>
           </div>
 

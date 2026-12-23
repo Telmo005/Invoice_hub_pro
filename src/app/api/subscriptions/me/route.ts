@@ -11,7 +11,7 @@ export const GET = withApiGuard(async (_request: NextRequest, { user }) => {
 
   const { data } = await supabase
     .from('subscriptions')
-    .select('plano, status, data_proxima_cobranca, bloqueado_em')
+    .select('plano, status, valor_mensal, valor_plano, moeda, data_inicio, data_proxima_cobranca, bloqueado_em, license_key, payment_reference, payment_gateway, activated_at')
     .eq('user_id', user.id)
     .maybeSingle();
 
@@ -21,8 +21,16 @@ export const GET = withApiGuard(async (_request: NextRequest, { user }) => {
       data: {
         plano: 'pay_per_documento',
         status: null,
+        valor_mensal: null,
+        valor_plano: null,
+        moeda: null,
+        data_inicio: null,
         data_proxima_cobranca: null,
         bloqueado_em: null,
+        license_key: null,
+        payment_reference: null,
+        payment_gateway: null,
+        activated_at: null,
         precos: PLANS
       }
     });

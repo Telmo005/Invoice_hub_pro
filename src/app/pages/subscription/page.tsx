@@ -45,14 +45,32 @@ export default function SubscriptionPage() {
   };
 
   const isMensal = subscription?.plano === 'mensal';
-  const isAtiva = isMensal && subscription?.status === 'ativa';
-  const isVencida = isMensal && subscription?.status === 'vencida';
+  const isAnual = subscription?.plano === 'anual';
+  const isUnlimited = isMensal || isAnual;
+  const isAtiva = isUnlimited && subscription?.status === 'ativa';
+  const isVencida = isUnlimited && subscription?.status === 'vencida';
 
   const bannerSubtitle = isAtiva
-    ? 'A sua assinatura mensal está ativa -- crie documentos sem limites.'
+    ? isAnual
+      ? 'A sua licença anual está ativa -- crie documentos sem limites durante 12 meses.'
+      : 'A sua assinatura mensal está ativa -- crie documentos sem limites.'
     : isVencida
-      ? 'A sua assinatura expirou. Renove para recuperar o acesso ilimitado.'
-      : 'Assine o plano mensal e crie faturas, cotações e recibos sem limites.';
+      ? isAnual
+        ? 'A sua licença anual expirou. Renove para recuperar o acesso ilimitado.'
+        : 'A sua assinatura expirou. Renove para recuperar o acesso ilimitado.'
+      : 'Assine o plano mensal ou ative a licença anual e crie faturas, cotações e recibos sem limites.';
+
+  const formatDate = (value: string | null | undefined) =>
+    value
+      ? new Date(value).toLocaleDateString('pt-MZ', { day: '2-digit', month: 'long', year: 'numeric' })
+      : '-';
+
+  const gatewayLabel = (gw: string | null | undefined) => {
+    if (gw === 'pocketsflow') return 'Pocketsflow';
+    if (gw === 'paysuite') return 'PaySuite / Debito Pay';
+    if (gw === 'manual') return 'Ativação manual';
+    return '-';
+  };
 
   return (
     <div style={{ backgroundColor: '#f8f9fa', minHeight: '100vh' }}>
@@ -72,18 +90,58 @@ export default function SubscriptionPage() {
           <div className="space-y-4">
             <div className="bg-white rounded-2xl shadow-sm p-6">
               {isAtiva && (
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
-                    <FiCheckCircle className="text-green-600" size={22} />
+                <div className="space-y-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center flex-shrink-0">
+                      <FiCheckCircle className="text-green-600" size={22} />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-gray-800">
+                        {isAnual ? 'Licença anual ativa (12 meses)' : 'Assinatura mensal ativa'}
+                      </p>
+                      <p className="text-sm text-gray-500 mt-0.5">
+                        {isAnual ? 'Válida até: ' : 'Próxima renovação: '}
+                        {formatDate(subscription?.data_proxima_cobranca)}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-gray-800">Assinatura mensal ativa</p>
-                    <p className="text-sm text-gray-500 mt-0.5">
-                      Próxima renovação: {subscription?.data_proxima_cobranca
-                        ? new Date(subscription.data_proxima_cobranca).toLocaleDateString('pt-MZ', { day: '2-digit', month: 'long', year: 'numeric' })
-                        : '-'}
-                    </p>
-                  </div>
+
+                  {isAnual && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-gray-100 text-sm">
+                      <div>
+                        <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">Plano</span>
+                        <span className="font-medium text-gray-800">Licença Anual ({subscription?.moeda || 'USD'} {subscription?.valor_plano ?? subscription?.precos.anual.valor}/ano)</span>
+                      </div>
+                      <div>
+                        <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">Origem do pagamento</span>
+                        <span className="font-medium text-gray-800">{gatewayLabel(subscription?.payment_gateway)}</span>
+                      </div>
+                      <div>
+                        <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">Data de início</span>
+                        <span className="font-medium text-gray-800">{formatDate(subscription?.data_inicio || subscription?.activated_at)}</span>
+                      </div>
+                      <div>
+                        <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">Data de expiração</span>
+                        <span className="font-medium text-gray-800">{formatDate(subscription?.data_proxima_cobranca)}</span>
+                      </div>
+                      {subscription?.license_key && (
+                        <div>
+                          <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">Chave de licença</span>
+                          <span className="font-mono text-xs font-semibold text-gray-800 bg-gray-100 px-2 py-1 rounded inline-block mt-0.5">
+                            {subscription.license_key}
+                          </span>
+                        </div>
+                      )}
+                      {subscription?.payment_reference && (
+                        <div>
+                          <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">Referência do pagamento</span>
+                          <span className="font-mono text-xs font-semibold text-gray-800 bg-gray-100 px-2 py-1 rounded inline-block mt-0.5">
+                            {subscription.payment_reference}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -93,7 +151,9 @@ export default function SubscriptionPage() {
                     <FiAlertTriangle className="text-amber-600" size={22} />
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-800">A sua assinatura expirou</p>
+                    <p className="font-semibold text-gray-800">
+                      {isAnual ? 'A sua licença anual expirou' : 'A sua assinatura expirou'}
+                    </p>
                     <p className="text-sm text-gray-500 mt-0.5">
                       A criação direta de documentos está bloqueada até renovar.
                     </p>
@@ -101,7 +161,7 @@ export default function SubscriptionPage() {
                 </div>
               )}
 
-              {!isMensal && (
+              {!isUnlimited && (
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                     <FiInfo className="text-blue-600" size={22} />
@@ -131,7 +191,7 @@ export default function SubscriptionPage() {
                     </div>
                   </div>
 
-                  {!isMensal && subscription?.precos.pay_per_documento && (
+                  {!isUnlimited && subscription?.precos.pay_per_documento && (
                     <p className="mt-3 text-xs text-gray-400">
                       A pagar por documento? Continuas a poder, a {subscription.precos.pay_per_documento.valor} {subscription.precos.pay_per_documento.moeda}/documento -- o plano mensal compensa a partir de{' '}
                       {Math.ceil(Number(subscription.precos.mensal.valor) / Number(subscription.precos.pay_per_documento.valor))} documentos/mês.
