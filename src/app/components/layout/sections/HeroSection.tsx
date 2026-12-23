@@ -5,6 +5,7 @@ import { motion } from 'framer-motion'
 import Image from 'next/image'
 import { ROUTES } from '@/config/routes'
 import { useAuth } from '@/app/providers/AuthProvider'
+import { LicenseStatusBadge } from '@/app/components/payment/LicenseStatusBadge'
 
 export default function HeroSection() {
   const [invoiceLoading, setInvoiceLoading] = useState(false)
@@ -105,11 +106,17 @@ export default function HeroSection() {
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, x: -20 }}
             animate={reducedMotion ? {} : { opacity: 1, x: 0 }}
             transition={reducedMotion ? {} : { duration: 0.6 }}
-            className="inline-flex items-center bg-slate-850 border border-slate-700 rounded-full px-4 py-2 mb-6 backdrop-blur-sm"
+            className="inline-flex items-center bg-slate-850 border border-slate-700 rounded-full px-4 py-2 mb-4 backdrop-blur-sm"
           >
             <div className="w-2 h-2 rounded-full bg-amber-400 mr-2 animate-pulse" />
             <span className="text-sm text-slate-200">DOCUMENTOS PROFISSIONAIS</span>
           </motion.div>
+
+          {user && (
+            <div className="flex justify-center lg:justify-start">
+              <LicenseStatusBadge variant="hero" />
+            </div>
+          )}
 
           <motion.h1
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 30 }}

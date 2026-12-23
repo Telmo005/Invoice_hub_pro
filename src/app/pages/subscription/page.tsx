@@ -3,11 +3,12 @@
 import Navbar from '@/app/components/layout/sections/Navbar';
 import { useSubscription } from '@/app/hooks/payment/useSubscription';
 import { PaymentMethodPicker } from '@/app/components/payment/PaymentMethodPicker';
-import { FiCheckCircle, FiAlertTriangle, FiInfo, FiExternalLink, FiArrowRight } from 'react-icons/fi';
+import { FiCheckCircle, FiAlertTriangle, FiInfo, FiExternalLink, FiArrowRight, FiClock } from 'react-icons/fi';
 import { FaSpinner, FaCheck, FaExclamationTriangle, FaExternalLinkAlt } from 'react-icons/fa';
 import React, { useState } from 'react';
 import { MOBILE_MONEY_METHODS, normalizeMozambiquePhone } from '@/lib/payments/phone';
 import { PLANS } from '@/lib/payments/config';
+import { evaluateLicenseStatus } from '@/lib/payments/licenseStatus';
 
 // Migração PayGate -> Debito Pay: 'credit_card' passou a 'visa_mastercard' e
 // volta a ficar disponível (o bloqueio 422 era específico da conta PaySuite
@@ -44,11 +45,13 @@ export default function SubscriptionPage() {
     subscribe(selectedMethod as 'visa_mastercard' | 'payfast');
   };
 
+  const evaluated = evaluateLicenseStatus(subscription);
   const isMensal = subscription?.plano === 'mensal';
   const isAnual = subscription?.plano === 'anual';
   const isUnlimited = isMensal || isAnual;
-  const isAtiva = isUnlimited && subscription?.status === 'ativa';
-  const isVencida = isUnlimited && subscription?.status === 'vencida';
+  const isAtiva = evaluated.isActive;
+  const isVencida = evaluated.isExpired;
+  const isPendente = evaluated.state === 'pending';
 
   const bannerSubtitle = isAtiva
     ? isAnual
@@ -58,7 +61,9 @@ export default function SubscriptionPage() {
       ? isAnual
         ? 'A sua licença anual expirou. Renove para recuperar o acesso ilimitado.'
         : 'A sua assinatura expirou. Renove para recuperar o acesso ilimitado.'
-      : 'Assine o plano mensal ou ative a licença anual e crie faturas, cotações e recibos sem limites.';
+      : isPendente
+        ? 'O seu pagamento está a ser confirmado. Assim que concluir, a licença ficará ativa automaticamente.'
+        : 'Assine o plano mensal ou ative a licença anual e crie faturas, cotações e recibos sem limites.';
 
   const formatDate = (value: string | null | undefined) =>
     value
@@ -102,6 +107,11 @@ export default function SubscriptionPage() {
                       <p className="text-sm text-gray-500 mt-0.5">
                         {isAnual ? 'Válida até: ' : 'Próxima renovação: '}
                         {formatDate(subscription?.data_proxima_cobranca)}
+                        {evaluated.daysRemaining !== null && evaluated.daysRemaining >= 0 && (
+                          <span className="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                            {evaluated.daysRemaining} dias restantes
+                          </span>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -161,7 +171,21 @@ export default function SubscriptionPage() {
                 </div>
               )}
 
-              {!isUnlimited && (
+              {isPendente && (
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+                    <FiClock className="text-amber-600" size={22} />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-gray-800">Ativação pendente</p>
+                    <p className="text-sm text-gray-500 mt-0.5">
+                      Ainda não existe uma licença ativa para esta conta. Conclua o pagamento abaixo ou contacte o suporte se já efetuou o pagamento.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {!isUnlimited && !isPendente && (
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0">
                     <FiInfo className="text-blue-600" size={22} />

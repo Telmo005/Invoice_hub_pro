@@ -687,7 +687,7 @@ export const usePayment = ({
     const docNumber = documentNumber || dynamicDocumentData.id;
     const subject = encodeURIComponent(`Dúvidas sobre ${dynamicDocumentData.typeDisplay} ${docNumber}`);
     const body = encodeURIComponent(`Olá,\n\nTenho dúvidas sobre a ${dynamicDocumentData.typeDisplayLower} ${docNumber}.\n\nPodem ajudar?\n\nObrigado!`);
-    window.open(`mailto:telmo.sigauquejr@gmail.com?subject=${subject}&body=${body}`, '_blank');
+    window.open(`mailto:telmo.sigauquejunior@gmail.com?subject=${subject}&body=${body}`, '_blank');
   }, [dynamicDocumentData]);
 
   const handleRetry = useCallback(() => {

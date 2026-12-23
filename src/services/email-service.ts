@@ -147,7 +147,7 @@ export class EmailService {
         </div>
         <div style="text-align:center;padding:24px 30px;background:#f8fafc;border-top:1px solid #e5e7eb;color:#6b7280;font-size:13px;">
             <p style="margin:4px 0;"><strong>Invoice Hub Pro</strong> — Telmo Augusto Sigauque Junior</p>
-            <p style="margin:4px 0;">Suporte: telmo.sigauquejr@gmail.com | WhatsApp: +258 84 201 0505</p>
+            <p style="margin:4px 0;">Suporte: telmo.sigauquejunior@gmail.com | WhatsApp: +258 84 201 0505</p>
             <p style="margin:4px 0;">Esta é uma mensagem automática. Por favor, não responda a este email.</p>
         </div>
     </div>
@@ -460,7 +460,7 @@ export class EmailService {
         
         <div class="footer">
             <p><strong>Invoice Hub Pro</strong> — Telmo Augusto Sigauque Junior</p>
-            <p>Email: telmo.sigauquejr@gmail.com</p>
+            <p>Email: telmo.sigauquejunior@gmail.com</p>
             <p style="margin-top: 16px; font-size: 12px; opacity: 0.8;">
                 Esta é uma mensagem automática. Por favor, não responda a este email.
             </p>

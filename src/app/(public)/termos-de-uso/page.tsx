@@ -90,8 +90,8 @@ export default function TermosDeUsoPage() {
             <p>
               Para dúvidas, problemas técnicos ou pedidos relacionados com a tua conta, usa a
               opção de contacto/suporte disponível na aplicação, ou escreve diretamente para{' '}
-              <a href="mailto:telmo.sigauquejr@gmail.com" className="text-indigo-600 hover:underline">
-                telmo.sigauquejr@gmail.com
+              <a href="mailto:telmo.sigauquejunior@gmail.com" className="text-indigo-600 hover:underline">
+                telmo.sigauquejunior@gmail.com
               </a>
               .
             </p>

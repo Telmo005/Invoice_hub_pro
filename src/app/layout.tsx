@@ -7,6 +7,7 @@ import '@fortawesome/fontawesome-free/css/all.min.css';
 // Removido import duplicado de bootstrap para evitar carga redundante
 import { Inter } from 'next/font/google';
 import AuthProvider from '@/app/providers/AuthProvider';
+import LicenseProvider from '@/app/providers/LicenseProvider';
 
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://invoice-hub-pro.vercel.app';
@@ -49,9 +50,11 @@ export default function RootLayout({
     <html lang="pt">
       <body className={inter.className}>
         <AuthProvider>
-          <main role="main" className="min-h-screen">
-            {children}
-          </main>
+          <LicenseProvider>
+            <main role="main" className="min-h-screen">
+              {children}
+            </main>
+          </LicenseProvider>
         </AuthProvider>
       </body>
     </html>
