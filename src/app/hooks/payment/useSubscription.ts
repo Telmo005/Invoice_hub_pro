@@ -1,5 +1,7 @@
 // src/app/hooks/payment/useSubscription.ts
 import { useState, useCallback, useEffect } from 'react';
+import { useLicense } from '@/app/providers/LicenseProvider';
+import type { LicenseState } from '@/lib/payments/licenseStatus';
 
 export type PlanoId = 'mensal' | 'anual' | 'pay_per_documento';
 export type SubscriptionStatus = 'ativa' | 'pendente' | 'vencida' | 'cancelada' | null;
@@ -26,6 +28,10 @@ export interface SubscriptionData {
   payment_reference: string | null;
   payment_gateway: 'paysuite' | 'pocketsflow' | 'manual' | null;
   activated_at: string | null;
+  license_state?: LicenseState;
+  is_active?: boolean;
+  is_expired?: boolean;
+  days_remaining?: number | null;
   precos: {
     mensal: PlanPricing;
     anual: PlanPricing;
@@ -51,6 +57,7 @@ const POLL_INTERVAL_MS = 3000;
 const MAX_POLL_ATTEMPTS = 100;
 
 export const useSubscription = () => {
+  const { refreshLicense } = useLicense();
   const [subscription, setSubscription] = useState<SubscriptionData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubscribing, setIsSubscribing] = useState(false);
@@ -61,17 +68,18 @@ export const useSubscription = () => {
   const refetch = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/subscriptions/me', { credentials: 'include' });
+      const res = await fetch('/api/subscriptions/me', { credentials: 'include', cache: 'no-store' });
       const data = await res.json();
       if (res.ok && data.success) {
         setSubscription(data.data);
       }
+      await refreshLicense();
     } catch {
       setErrorMessage('Erro ao carregar estado da assinatura');
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [refreshLicense]);
 
   useEffect(() => {
     refetch();

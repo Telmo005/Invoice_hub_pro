@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { ROUTES } from '@/config/routes';
+import { LicenseStatusBadge } from '@/app/components/payment/LicenseStatusBadge';
 // Importações do Font Awesome
 import { library } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -21,7 +22,8 @@ import {
   faSpinner,
   faBuilding,
   faPlus,
-  faTag
+  faTag,
+  faShieldHalved
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -40,7 +42,8 @@ library.add(
   faSpinner,
   faBuilding,
   faPlus,
-  faTag
+  faTag,
+  faShieldHalved
 );
 
 // Mapeamento de ícones
@@ -59,7 +62,8 @@ const ICONS = {
   faBuilding,
   faPlus,
   faCompany: faBuilding,
-  faTag
+  faTag,
+  faShieldHalved
 };
 
 // Interfaces
@@ -344,6 +348,8 @@ export default function Navbar() {
                 isLoading={isNavigating === 'Entidades'}
               />
 
+              <LicenseStatusBadge variant="navbar" />
+
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={toggleDropdown}
@@ -411,7 +417,16 @@ export default function Navbar() {
                       </div>
                     </div>
 
-                    <div className="py-1">
+                    <LicenseStatusBadge variant="menu" onNavigate={closeDropdown} />
+
+                    <div className="py-1 border-t border-gray-100 mt-1">
+                      <_DropdownLink
+                        href={ROUTES.SUBSCRIPTION}
+                        icon="faShieldHalved"
+                        label="Licença / Assinatura"
+                        onClick={() => handleNavigate(ROUTES.SUBSCRIPTION, 'Licença')}
+                        isLoading={isNavigating === 'Licença'}
+                      />
                       <button
                         onClick={handleSignOut}
                         disabled={isSigningOut}
@@ -439,7 +454,8 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Toggle */}
-        <div className="md:hidden relative" ref={mobileDropdownRef}>
+        <div className="md:hidden flex items-center gap-2 relative" ref={mobileDropdownRef}>
+          {user && <LicenseStatusBadge variant="navbar" />}
           <button
             onClick={toggleMobileDropdown}
             className="p-2 rounded-lg hover:bg-gray-100 transition active:scale-95 disabled:opacity-50"
@@ -515,6 +531,15 @@ export default function Navbar() {
                     </div>
                   </div>
 
+                  <LicenseStatusBadge variant="menu" onNavigate={closeMobileDropdown} />
+
+                  <MobileDropdownLink
+                    href={ROUTES.SUBSCRIPTION}
+                    icon="faShieldHalved"
+                    label="Licença / Assinatura"
+                    onClick={() => handleNavigate(ROUTES.SUBSCRIPTION, 'Licença')}
+                    isLoading={isNavigating === 'Licença'}
+                  />
                   <MobileDropdownLink 
                     href={ROUTES.DASHBOARD} 
                     icon="faGauge" 
