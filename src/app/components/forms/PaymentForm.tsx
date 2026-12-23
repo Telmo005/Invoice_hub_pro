@@ -482,10 +482,10 @@ const PaymentScreen: React.FC<PaymentScreenProps> = ({
               </p>
               <div className="pt-3 border-t border-gray-100">
                 <a
-                  href="mailto:digitalhub.midia@gmail.com"
+                  href="mailto:telmo.sigauquejr@gmail.com"
                   className="text-blue-600 hover:text-blue-800 text-sm font-medium transition-colors"
                 >
-                  Ajuda? digitalhub.midia@gmail.com
+                  Ajuda? telmo.sigauquejr@gmail.com
                 </a>
               </div>
             </div>
