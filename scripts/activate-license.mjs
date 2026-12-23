@@ -164,7 +164,6 @@ async function main() {
     data_proxima_cobranca: dataExpiracao,
     data_cancelamento: null,
     bloqueado_em: null,
-    lembrete_enviado_em: null,
     license_key: licenseKey,
     payment_reference: paymentRef,
     payment_gateway: gateway,
