@@ -59,8 +59,8 @@ export function LicenseStatusBadge({ variant, onNavigate }: LicenseStatusBadgePr
         onClick={onNavigate}
         title={
           evaluated.isActive && expiresAt
-            ? `${evaluated.label} — válida até ${expiresAt}`
-            : evaluated.label
+            ? `${evaluated.label} — ${user.email || ''} (válida até ${expiresAt})`
+            : `${evaluated.label}${user.email ? ` — ${user.email}` : ''}`
         }
         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors whitespace-nowrap ${styles}`}
       >
@@ -153,6 +153,9 @@ export function LicenseStatusBadge({ variant, onNavigate }: LicenseStatusBadgePr
           <p className="text-xs font-semibold leading-tight">
             {isLoading && !license ? 'A verificar licença...' : evaluated.label}
           </p>
+          {user.email && (
+            <p className="text-[11px] font-mono opacity-80 truncate mt-0.5">{user.email}</p>
+          )}
           {evaluated.isActive && expiresAt && (
             <p className="text-[11px] opacity-80 mt-0.5">
               Válida até {expiresAt}
