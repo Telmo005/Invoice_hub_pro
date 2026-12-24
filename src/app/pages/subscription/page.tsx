@@ -2,6 +2,7 @@
 
 import Navbar from '@/app/components/layout/sections/Navbar';
 import { useSubscription } from '@/app/hooks/payment/useSubscription';
+import { useAuth } from '@/app/providers/AuthProvider';
 import { PaymentMethodPicker } from '@/app/components/payment/PaymentMethodPicker';
 import { FiCheckCircle, FiAlertTriangle, FiInfo, FiExternalLink, FiArrowRight, FiClock } from 'react-icons/fi';
 import { FaSpinner, FaCheck, FaExclamationTriangle, FaExternalLinkAlt } from 'react-icons/fa';
@@ -22,6 +23,7 @@ const METHOD_OPTIONS = [
 ];
 
 export default function SubscriptionPage() {
+  const { user } = useAuth();
   const { subscription, isLoading, isSubscribing, errorMessage, successMessage, checkoutUrl, subscribe } = useSubscription();
   const [selectedMethod, setSelectedMethod] = useState<string | null>('mpesa');
   const [contactNumber, setContactNumber] = useState('');
@@ -85,6 +87,12 @@ export default function SubscriptionPage() {
         <div className="mb-6 p-6 bg-blue-50 rounded-2xl">
           <h1 className="text-2xl font-bold text-gray-900 mb-1">A minha assinatura</h1>
           <p className="text-sm text-blue-600 font-medium">{bannerSubtitle}</p>
+          {user?.email && (
+            <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 bg-white/80 border border-blue-100 rounded-full px-3 py-1">
+              <span className="text-gray-400">Conta associada:</span>
+              <span className="font-mono text-gray-900">{user.email}</span>
+            </p>
+          )}
         </div>
 
         {isLoading && (
@@ -118,6 +126,14 @@ export default function SubscriptionPage() {
 
                   {isAnual && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-4 border-t border-gray-100 text-sm">
+                      {user?.email && (
+                        <div className="sm:col-span-2">
+                          <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">E-mail da conta licenciada</span>
+                          <span className="font-mono text-xs font-semibold text-gray-800 bg-gray-100 px-2 py-1 rounded inline-block mt-0.5">
+                            {user.email}
+                          </span>
+                        </div>
+                      )}
                       <div>
                         <span className="block text-xs font-medium text-gray-400 uppercase tracking-wide">Plano</span>
                         <span className="font-medium text-gray-800">Licença Anual ({subscription?.moeda || 'USD'} {subscription?.valor_plano ?? subscription?.precos.anual.valor}/ano)</span>
